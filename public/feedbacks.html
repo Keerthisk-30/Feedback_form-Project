@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Feedbacks — List</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div style="max-width:1100px;margin:24px auto;padding:0 16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h1 style="margin:0">Submitted Feedbacks</h1>
+      <a href="/index.html" style="text-decoration:none"><button class="btn">Back to Form</button></a>
+    </div>
+
+    <div class="card">
+      <table class="table" id="feedbackTable" style="width:100%">
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function load() {
+      try {
+        const res = await fetch('/api/feedbacks');
+        if (!res.ok) throw new Error('Failed to fetch');
+        const data = await res.json();
+        const tbody = document.querySelector('#feedbackTable tbody');
+        tbody.innerHTML = '';
+        data.forEach(fb => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${escapeHtml(fb.name)}</td>
+                          <td>${escapeHtml(fb.email)}</td>
+                          <td>${escapeHtml(fb.message)}</td>
+                          <td>${new Date(fb.createdAt).toLocaleString()}</td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+        alert('Unable to load feedbacks');
+      }
+    }
+    function escapeHtml(text){ return String(text).replace(/[&<>"']/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m];}); }
+    load();
+  </script>
+</body>
+</html>
